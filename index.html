@@ -119,6 +119,9 @@
   .truth p { margin: 12px 0; }
   .missed { color: var(--dim); font-size: 15px; }
   .missed li { margin: 4px 0; }
+
+  .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .version { font-size: 13px; color: var(--dim); }
 </style>
 </head>
 <body>
@@ -126,7 +129,10 @@
 
   <!-- СТАРТ -->
   <section id="scr-start" class="screen">
-    <h1>Клуб сыщиков</h1>
+    <div class="title-row">
+      <h1>Клуб сыщиков</h1>
+      <span class="version" id="app-version"></span>
+    </div>
     <div class="case-list" id="case-grid"></div>
   </section>
 
@@ -612,6 +618,7 @@ const CASES = [CASE, CASE2, CASE3];
 }) ();
 
 /* ================= СОСТОЯНИЕ ================= */
+const VERSION = "v1.0.0";
 const STORE_KEY = "evening-detective-progress";
 let CURRENT = CASES[0];
 let state = { opened: new Set(), turnsLeft: CURRENT.turnLimit, answers: [] };
@@ -837,6 +844,8 @@ function showTruth() {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeCard();
 });
+
+document.getElementById("app-version").textContent = VERSION;
 
 showStart();
 </script>
