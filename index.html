@@ -51,13 +51,13 @@
   .briefing p { margin: 10px 0; }
 
   .topbar {
-    display: flex; justify-content: space-between; align-items: center;
     position: sticky; top: 0; z-index: 5;
     background: var(--bg); padding: 8px 0 12px;
     border-bottom: 1px solid #333a49;
   }
-  .turns { font-size: 19px; }
-  .turns b { color: var(--accent); font-size: 24px; }
+  .turns { font-size: 17px; white-space: nowrap; }
+  .turns b { color: var(--accent); font-size: 17px; }
+  .invest-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
   .card-btn {
@@ -71,6 +71,12 @@
   .card-btn.locked { opacity: 0.45; cursor: not-allowed; border-style: dashed; }
   .card-btn.locked:hover { border-color: #3a4152; }
   .card-btn .cstatus { display: block; margin-top: 6px; color: var(--dim); font-size: 13px; }
+  .badge-new {
+    display: inline-block; margin-left: 6px; padding: 1px 7px;
+    border-radius: 10px; background: var(--accent); color: #17130a;
+    font-size: 11px; font-family: sans-serif; letter-spacing: 0.5px;
+    vertical-align: middle;
+  }
 
   .case-list { display: flex; flex-direction: column; gap: 10px; }
   .case-list .card-btn { width: 100%; text-align: left; font-size: 16px; min-height: 0; }
@@ -78,8 +84,6 @@
   @media (max-width: 560px) {
     body { font-size: 16px; }
     .btn { padding: 11px 16px; font-size: 15px; }
-    .topbar { flex-wrap: wrap; row-gap: 8px; }
-    .topbar > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
     .modal { padding: 16px; }
   }
   .ctype { display: block; font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
@@ -154,12 +158,12 @@
   <section id="scr-invest" class="screen">
     <div class="topbar">
       <div class="turns">Осталось ходов: <b id="turns-left"></b></div>
-      <div>
-        <button class="btn secondary" onclick="showStart()">В меню</button>
-        <button class="btn secondary" onclick="showEvidenceModal()">Все улики</button>
-        <button class="btn secondary" onclick="showBriefingModal()">Брифинг</button>
-        <button class="btn secondary" id="btn-verdict" onclick="toFinal()">Ответить на вопросы следствия</button>
-      </div>
+    </div>
+    <div class="invest-actions">
+      <button class="btn secondary" onclick="showStart()">В меню</button>
+      <button class="btn secondary" onclick="showEvidenceModal()">Все улики</button>
+      <button class="btn secondary" onclick="showBriefingModal()">Брифинг</button>
+      <button class="btn secondary" id="btn-verdict" onclick="toFinal()">Ответить на вопросы следствия</button>
     </div>
     <div class="sub">Выбирайте карту по названию — что важнее: вещдок, документ или показание? Каждая карта что-то сообщает, но ходов на всё не хватит.</div>
     <div class="grid" id="card-grid"></div>
@@ -498,7 +502,7 @@ const CASE3 = {
     { id: "c04", type: "Документ", lure: "Письмо без подписи",
       key: true,
       text: "В ящике стола Кэндзи — письмо без подписи: «Долг двадцать миллионов. Срок — через неделю. Продления не будет». Написано за неделю до исчезновения, на плотной бумаге с водяными знаками." },
-    { id: "c05", type: "Улика", lure: "Запись камеры причала", lureHidden: "Проверка дальнейшего маршрута", requires: ["c10", "c11"],
+    { id: "c05", type: "Улика", lure: "Запись камеры причала", requires: ["c10", "c11"],
       key: true,
       text: "Камера у причала Отару на следующий день после исчезновения зафиксировала мужчину с большим чемоданом. Лицо видно отчётливо — это Кэндзи Такахаси. Он садится в небольшую рыбацкую лодку с номером ОТ-417." },
     { id: "c06", type: "Показание", lure: "Хироси Мори, партнёр",
@@ -536,7 +540,7 @@ const CASE3 = {
     { id: "c19", type: "Улика", lure: "Последний звонок",
       key: true,
       text: "Распечатка звонков Кэндзи: последний звонок — в 20:50, вечер исчезновения, на номер, зарегистрированный на Хоккайдо. Номер оформлен на Горо Сасаки." },
-    { id: "c20", type: "Документ", lure: "Реестр рыболовных судов", lureHidden: "Сведения о владельце транспорта", requires: ["c05"],
+    { id: "c20", type: "Документ", lure: "Реестр рыболовных судов", requires: ["c05"],
       key: true,
       text: "По данным реестра, лодка ОТ-417 зарегистрирована на Горо Сасаки. Сведений о её продаже нет." }
   ],
@@ -634,7 +638,7 @@ const CASES = [CASE, CASE2, CASE3];
 }) ();
 
 /* ================= СОСТОЯНИЕ ================= */
-const VERSION = "v1.1.5";
+const VERSION = "v1.1.6";
 const STORE_KEY = "evening-detective-progress";
 let CURRENT = CASES[0];
 let state = { opened: new Set(), turnsLeft: CURRENT.turnLimit, answers: [] };
@@ -699,7 +703,7 @@ function showBriefing() {
 function saveState() {
   const progress = loadProgress();
   const cur = progress[CURRENT.id] || { best: -1 };
-  cur.saved = { opened: [...state.opened], turnsLeft: state.turnsLeft };
+  cur.saved = { opened: [...state.opened], turnsLeft: state.turnsLeft, fresh: [...state.fresh] };
   progress[CURRENT.id] = cur;
   localStorage.setItem(STORE_KEY, JSON.stringify(progress));
 }
@@ -722,6 +726,7 @@ function startInvestigation(resume) {
   const saved = resume ? (loadProgress()[CURRENT.id] || {}).saved : null;
   state = {
     opened: new Set(saved ? saved.opened : []),
+    fresh: new Set(saved && saved.fresh ? saved.fresh : []),
     turnsLeft: saved ? saved.turnsLeft : CURRENT.turnLimit,
     answers: []
   };
@@ -739,17 +744,25 @@ function renderInvestigation() {
   document.getElementById("turns-left").textContent = state.turnsLeft;
   document.getElementById("btn-verdict").disabled = false;
   const grid = document.getElementById("card-grid");
-  grid.innerHTML = CURRENT.cards.map(c => {
+  const sorted = [...CURRENT.cards].sort((a, b) => {
+    const la = !state.opened.has(a.id) && isLocked(a) ? 1 : 0;
+    const lb = !state.opened.has(b.id) && isLocked(b) ? 1 : 0;
+    return la - lb;
+  });
+  grid.innerHTML = sorted.map(c => {
     const open = state.opened.has(c.id);
     const locked = !open && isLocked(c);
-    const blocked = !open && (locked || state.turnsLeft <= 0);
-    const cls = open ? "open" : (blocked ? "locked" : "");
-    const shown = (locked && c.lureHidden) ? c.lureHidden : c.lure;
-    const label = open ? c.lure + " — вскрыто, перечитать"
-      : blocked ? shown + " (недоступно)" : c.lure;
+    const exhausted = !open && !locked && state.turnsLeft <= 0;
+    const cls = open ? "open" : ((locked || exhausted) ? "locked" : "");
+    let label;
+    if (open) label = c.lure + " — вскрыто, перечитать";
+    else if (locked) label = "Недоступно — откроется позже";
+    else label = c.lure + (exhausted ? " (недоступно)" : "");
+    const badge = !open && state.fresh.has(c.id)
+      ? ' <span class="badge-new">НОВОЕ</span>' : "";
     return `<button class="card-btn ${cls}" onclick="openCard('${c.id}')">
-      <span class="ctype">${c.type}</span>
-      <span>${label}</span>
+      <span class="ctype">${locked ? "" : c.type}</span>
+      <span>${label}${badge}</span>
     </button>`;
   }).join("");
 }
@@ -784,7 +797,7 @@ function openCard(id) {
   if (!c) return;
   if (!state.opened.has(id)) {
     if (isLocked(c)) {
-      showModal("Недоступно", c.lureHidden || c.lure,
+      showModal("Недоступно", "Недоступно",
         "Для открытия этой карточки пока недостаточно оснований. Продолжайте расследование.");
       return;
     }
@@ -797,10 +810,12 @@ function openCard(id) {
       .filter(x => !state.opened.has(x.id) && isLocked(x))
       .map(x => x.id));
     state.opened.add(id);
+    state.fresh.delete(id);
     state.turnsLeft -= 1;
+    const unlockedNow = CURRENT.cards.filter(x => lockedBefore.has(x.id) && !isLocked(x));
+    unlockedNow.forEach(x => state.fresh.add(x.id));
     saveState();
     renderInvestigation();
-    const unlockedNow = CURRENT.cards.filter(x => lockedBefore.has(x.id) && !isLocked(x));
     const extra = unlockedNow.length
       ? (state.turnsLeft <= 0
         ? '<p class="unlock-note">Вы нашли новое направление расследования, но свободных ходов больше не осталось.</p>'
