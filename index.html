@@ -161,8 +161,8 @@
     </div>
     <div class="invest-actions">
       <button class="btn secondary" onclick="showStart()">В меню</button>
-      <button class="btn secondary" onclick="showEvidenceModal()">Все улики</button>
       <button class="btn secondary" onclick="showBriefingModal()">Брифинг</button>
+      <button class="btn secondary" onclick="showEvidenceModal()">Все улики</button>
       <button class="btn secondary" id="btn-verdict" onclick="toFinal()">Ответить на вопросы следствия</button>
     </div>
     <div class="sub">Выбирайте карту по названию — что важнее: вещдок, документ или показание? Каждая карта что-то сообщает, но ходов на всё не хватит.</div>
@@ -211,7 +211,7 @@
     <span class="ctype" id="modal-type"></span>
     <h3 id="modal-title"></h3>
     <div id="modal-text" class="mtext"></div>
-    <div class="btn-row"><button class="btn" onclick="closeCard()">К столу</button></div>
+    <div class="btn-row"><button class="btn" onclick="closeCard()">Закрыть</button></div>
   </div>
 </div>
 
@@ -638,7 +638,7 @@ const CASES = [CASE, CASE2, CASE3];
 }) ();
 
 /* ================= СОСТОЯНИЕ ================= */
-const VERSION = "v1.1.6";
+const VERSION = "v1.1.7";
 const STORE_KEY = "evening-detective-progress";
 let CURRENT = CASES[0];
 let state = { opened: new Set(), turnsLeft: CURRENT.turnLimit, answers: [] };
@@ -692,11 +692,11 @@ function showBriefing() {
   document.getElementById("briefing-text").innerHTML = CURRENT.briefing;
   document.getElementById("topics").innerHTML = CURRENT.topics.map(t => "<li>" + t + "</li>").join("");
   document.getElementById("briefing-actions").innerHTML = hasSave()
-    ? '<button class="btn" onclick="startInvestigation(true)">Продолжить расследование</button>'
+    ? '<button class="btn secondary" onclick="showStart()">Назад</button>'
       + '<button class="btn secondary" onclick="restartCase()">Начать заново</button>'
-      + '<button class="btn secondary" onclick="showStart()">Назад</button>'
-    : '<button class="btn" onclick="startInvestigation(false)">Начать расследование</button>'
-      + '<button class="btn secondary" onclick="showStart()">Назад</button>';
+      + '<button class="btn" onclick="startInvestigation(true)">Продолжить расследование</button>'
+    : '<button class="btn secondary" onclick="showStart()">Назад</button>'
+      + '<button class="btn" onclick="startInvestigation(false)">Начать расследование</button>';
   showScreen("scr-briefing");
 }
 
@@ -797,7 +797,7 @@ function openCard(id) {
   if (!c) return;
   if (!state.opened.has(id)) {
     if (isLocked(c)) {
-      showModal("Недоступно", "Недоступно",
+      showModal("", "Недоступно",
         "Для открытия этой карточки пока недостаточно оснований. Продолжайте расследование.");
       return;
     }
